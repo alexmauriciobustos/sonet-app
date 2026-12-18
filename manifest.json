@@ -1,0 +1,18 @@
+{
+  "name": "@SONET Registro de Órdenes",
+  "short_name": "@SONET",
+  "description": "Aplicación oficial de reporte diario para técnicos y contratistas",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef2f6",
+  "theme_color": "#0f2942",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
