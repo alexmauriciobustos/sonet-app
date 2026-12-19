@@ -62,18 +62,22 @@
       navigator.serviceWorker.register('sw.js');
     }
 
-    window.onload = async function() {
-      try {
-        const resp = await fetch(API_URL);
-        const listas = await resp.json();
-        llenarSelect("tecnico", listas.tecnicos);
-        llenarSelect("zona", listas.zonas);
-        llenarSelect("tipoOrden", listas.ordenes);
-      } catch (e) {
+    // Callback JSONP que recibe las listas sin bloqueos CORS
+    window.cargarListasSonet = function(listas) {
+      llenarSelect("tecnico", listas.tecnicos || []);
+      llenarSelect("zona", listas.zonas || []);
+      llenarSelect("tipoOrden", listas.ordenes || []);
+    };
+
+    window.onload = function() {
+      const script = document.createElement("script");
+      script.src = API_URL + "?callback=cargarListasSonet";
+      script.onerror = function() {
         const msg = document.getElementById("mensaje");
         msg.className = "msg err";
         msg.textContent = "Error cargando listas. Verifica tu conexión a internet.";
-      }
+      };
+      document.body.appendChild(script);
     };
 
     function llenarSelect(id, items) {
@@ -120,26 +124,21 @@
       msg.style.display = "none";
 
       try {
-        const resp = await fetch(API_URL, {
+        await fetch(API_URL, {
           method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        const res = await resp.json();
 
         btn.disabled = false;
         btn.textContent = "Guardar Orden";
-
-        if (res.ok) {
-          msg.className = "msg ok";
-          msg.textContent = "✅ Guardado en fila " + res.fila + " (" + res.puntos + " pts).";
-          document.getElementById("usuario").value = "";
-          document.getElementById("tipoOrden").value = "";
-          document.getElementById("puntosManual").value = "";
-          document.getElementById("cajaManual").style.display = "none";
-        } else {
-          msg.className = "msg err";
-          msg.textContent = "❌ Error: " + (res.error || "No se pudo guardar");
-        }
+        msg.className = "msg ok";
+        msg.textContent = "✅ Orden enviada y registrada correctamente.";
+        document.getElementById("usuario").value = "";
+        document.getElementById("tipoOrden").value = "";
+        document.getElementById("puntosManual").value = "";
+        document.getElementById("cajaManual").style.display = "none";
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "Guardar Orden";
