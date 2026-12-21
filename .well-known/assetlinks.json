@@ -3,6 +3,7 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.alexmauriciobustos.twa",
-        "sha256_cert_fingerprints": ["70:FD:45:D1:EC:D8:31:EF:4E:65:35:79:25:CC:E0:F6:B8:99:E0:86:11:E5:A5:A2:9E:93:3C:A8:BB:59:46:CE"]
+        "sha256_cert_fingerprints": ["45:36:93:53:A6:B9:49:2A:47:B2:45:2A:F5:23:32:29:6F:00:05:D7:A9:11:25:69:E9:E8:CF:7D:C7:4B:48:69"]
       }
     }]
+
