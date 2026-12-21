@@ -22,6 +22,13 @@
     button { width: 100%; margin-top: 20px; padding: 15px; background: #0f2942; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
     button:disabled { background: #95a5a6; }
     .btn-reload { background: #e8eef5; color: #0f2942; margin-top: 10px; padding: 10px; font-size: 13px; }
+    
+    /* Estilos para la nueva sección de Wispro */
+    .seccion-wispro { margin-top: 22px; padding-top: 16px; border-top: 1.5px dashed #d5dce4; text-align: center; }
+    .seccion-wispro p { margin: 0 0 10px; font-size: 13px; color: #566573; font-weight: 600; }
+    .btn-wispro { display: block; width: 100%; padding: 14px; background: #1e8449; color: #fff; text-decoration: none; border-radius: 10px; font-size: 15px; font-weight: 700; box-shadow: 0 3px 8px rgba(30, 132, 73, 0.25); }
+    .btn-wispro:active { background: #145a32; }
+
     .msg { margin-top: 15px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; display: none; font-weight: 600; }
     .ok { background: #d4efdf; color: #145a32; display: block; }
     .err { background: #fadbd8; color: #78281f; display: block; }
@@ -55,12 +62,19 @@
     <button id="btnEnviar" onclick="enviarOrden()">Guardar Orden</button>
     <button type="button" class="btn-reload" onclick="cargarListas()">↻ Actualizar listas</button>
     <div id="mensaje" class="msg"></div>
+
+    <!-- Nueva Sección Wispro -->
+    <div class="seccion-wispro">
+      <p>📸 Evidencias y cierre en sistema:</p>
+      <a href="https://wispro.co" target="_blank" rel="noopener noreferrer" class="btn-wispro">
+        Ir a Wispro (Subir fotos y comentarios)
+      </a>
+    </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxGNcmlp-uHakl7QbFXz4QiNQmtoUAOX4UDEQK74-JSGW6ANYCjIRgEq-VuoFmN6t7n/exec";
+    const API_URL = "https://google.com";
 
-    // Limpiar cachés viejas del Service Worker para evitar bloqueos
     if ('caches' in window) {
       caches.keys().then(names => names.forEach(name => caches.delete(name)));
     }
@@ -73,7 +87,6 @@
       msg.style.display = "none";
 
       try {
-        // Petición directa con parámetro anti-caché
         const res = await fetch(API_URL + "?t=" + Date.now(), {
           method: "GET",
           redirect: "follow"
