@@ -21,6 +21,7 @@
     #cajaManual { display: none; background: #fef9e7; padding: 10px; border-radius: 10px; border: 1px solid #f9e79f; margin-top: 10px; }
     button { width: 100%; margin-top: 20px; padding: 15px; background: #0f2942; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
     button:disabled { background: #95a5a6; }
+    .btn-reload { background: #e8eef5; color: #0f2942; margin-top: 10px; padding: 10px; font-size: 13px; }
     .msg { margin-top: 15px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; display: none; font-weight: 600; }
     .ok { background: #d4efdf; color: #145a32; display: block; }
     .err { background: #fadbd8; color: #78281f; display: block; }
@@ -52,33 +53,44 @@
     <input type="text" id="usuario" placeholder="Escribe nombre y apellido" autocomplete="off">
 
     <button id="btnEnviar" onclick="enviarOrden()">Guardar Orden</button>
+    <button type="button" class="btn-reload" onclick="cargarListas()">↻ Actualizar listas</button>
     <div id="mensaje" class="msg"></div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxGNcmlp-uHakl7QbFXz4QiNQmtoUAOX4UDEQK74-JSGW6ANYCjIRgEq-VuoFmN6t7n/exec";
 
+    // Limpiar cachés viejas del Service Worker para evitar bloqueos
+    if ('caches' in window) {
+      caches.keys().then(names => names.forEach(name => caches.delete(name)));
+    }
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+      navigator.serviceWorker.register('sw.js').then(reg => reg.update());
     }
 
-    // Callback JSONP que recibe las listas sin bloqueos CORS
-    window.cargarListasSonet = function(listas) {
-      llenarSelect("tecnico", listas.tecnicos || []);
-      llenarSelect("zona", listas.zonas || []);
-      llenarSelect("tipoOrden", listas.ordenes || []);
-    };
+    async function cargarListas() {
+      const msg = document.getElementById("mensaje");
+      msg.style.display = "none";
 
-    window.onload = function() {
-      const script = document.createElement("script");
-      script.src = API_URL + "?callback=cargarListasSonet";
-      script.onerror = function() {
-        const msg = document.getElementById("mensaje");
+      try {
+        // Petición directa con parámetro anti-caché
+        const res = await fetch(API_URL + "?t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
+
+        if (!res.ok) throw new Error("Respuesta HTTP " + res.status);
+        const listas = await res.json();
+
+        llenarSelect("tecnico", listas.tecnicos || []);
+        llenarSelect("zona", listas.zonas || []);
+        llenarSelect("tipoOrden", listas.ordenes || []);
+      } catch (err) {
+        console.error(err);
         msg.className = "msg err";
-        msg.textContent = "Error cargando listas. Verifica tu conexión a internet.";
-      };
-      document.body.appendChild(script);
-    };
+        msg.textContent = "⚠️ No se pudieron cargar las listas. Revisa tu internet y toca 'Actualizar listas'.";
+      }
+    }
 
     function llenarSelect(id, items) {
       const sel = document.getElementById(id);
@@ -146,6 +158,8 @@
         msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
       }
     }
+
+    document.addEventListener("DOMContentLoaded", cargarListas);
   </script>
 </body>
 </html>
