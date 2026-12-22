@@ -32,10 +32,8 @@
     .grafica-scroll img { height: 270px; width: auto; max-width: none; display: block; }
     .nota-deslizar { font-size: 11px; color: #7f8c8d; margin-top: 6px; display: block; }
 
-    /* Alerta de error debajo del botón */
     .msg-err { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; background: #fadbd8; color: #78281f; font-weight: 600; display: none; }
 
-    /* Notificación moderna flotante (Modal de éxito) */
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(15, 41, 66, 0.55); backdrop-filter: blur(3px);
@@ -85,7 +83,6 @@
     <button type="button" class="btn-reload" onclick="actualizarTodo()">↻ Actualizar listas y gráfica</button>
     <div id="mensajeError" class="msg-err"></div>
 
-    <!-- Sección Wispro -->
     <div class="seccion-box">
       <p>📸 Evidencias y cierre en sistema:</p>
       <a href="intent://www.cloud.wispro.co/help_desk/issues?locale=es#Intent;scheme=https;package=com.android.chrome;end" class="btn-wispro">
@@ -93,17 +90,15 @@
       </a>
     </div>
 
-    <!-- Sección Gráfica de Rendimiento -->
     <div class="seccion-box">
       <p>📊 Rendimiento Mes Actual vs Objetivos:</p>
       <div class="grafica-scroll">
-        <img id="imgGrafica" src="https://google.com" alt="Rendimiento Mes Actual">
+        <img id="imgGrafica" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTBLFAdeHOTxjDqzalZMkRbgF2-zpOBjJjR4KjiNfHlvlymetcWRwpFDVnQpZuSudfdeFjWj9NzOEwQ/pubchart?oid=562785715&format=image" alt="Rendimiento Mes Actual">
       </div>
       <span class="nota-deslizar">👈 Desliza la gráfica hacia los lados para ver todos los técnicos 👉</span>
     </div>
   </div>
 
-  <!-- Ventana emergente moderna de confirmación -->
   <div id="modalExito" class="modal-overlay" onclick="cerrarModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="check-circle">✓</div>
@@ -121,7 +116,9 @@
       caches.keys().then(names => names.forEach(name => caches.delete(name)));
     }
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').then(reg => reg.update());
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        for (let reg of regs) reg.unregister();
+      });
     }
 
     function refrescarGrafica() {
@@ -215,10 +212,8 @@
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "Guardar Orden";
-msg.style.display = "block";
-msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
-}
-}
+        msg.style.display = "block";
+        msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
+      }
+    }
 document.addEventListener("DOMContentLoaded", actualizarTodo);
-
-
