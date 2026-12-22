@@ -164,177 +164,207 @@
       <button type="button" class="btn-modal" onclick="cerrarModal()">Continuar</button>
     </div>
   </div>
-
   <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxGNcmlp-uHakl7QbFXz4QiNQmtoUAOX4UDEQK74-JSGW6ANYCjIRgEq-VuoFmN6t7n/exec";
-const CHART_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBLFAdeHOTxjDqzalZMkRbgF2-zpOBjJjR4KjiNfHlvlymetcWRwpFDVnQpZuSudfdeFjWj9NzOEwQ/pubchart?oid=562785715&format=image";
-let datosGlobales = { tecnicos: [], zonas: [], ordenes: [], puntos: {} };
-let selTecnico = localStorage.getItem("sonet_tecnico") || "";
-let selZona = "";
-let selOrden = "";
-if ('caches' in window) {
-caches.keys().then(names => names.forEach(name => caches.delete(name)));
-}
-if ('serviceWorker' in navigator) {
-navigator.serviceWorker.getRegistrations().then(regs => {
-for (let reg of regs) reg.unregister();
-});
-}
-function refrescarGrafica() {
-document.getElementById("imgGrafica").src = CHART_URL + "&t=" + Date.now();
-}
-function actualizarTodo() {
-cargarListas();
-refrescarGrafica();
-}
-async function cargarListas() {
-const msg = document.getElementById("mensajeError");
-msg.style.display = "none";
-try {
-const res = await fetch(API_URL + "?t=" + Date.now(), { method: "GET", redirect: "follow" });
-if (!res.ok) throw new Error("HTTP " + res.status);
-datosGlobales = await res.json();
-renderChips("gridTecnicos", datosGlobales.tecnicos || [], "tecnico");
-renderChips("gridZonas", datosGlobales.zonas || [], "zona");
-renderChips("gridOrdenes", datosGlobales.ordenes || [], "orden");
-actualizarVistaPerfil();
-} catch (err) {
-console.error(err);
-msg.style.display = "block";
-msg.textContent = "⚠️ Error de conexión al cargar datos. Toca 'Actualizar'.";
-}
-}
-function renderChips(containerId, items, tipo) {
-const cont = document.getElementById(containerId);
-cont.innerHTML = "";
-if (!items.length) {
-cont.innerHTML = 'No hay opciones disponibles';
-return;
-}
-items.forEach(item => {
-const div = document.createElement("div");
-div.className = "chip";
-div.textContent = item;
-div.dataset.valor = item;
-if ((tipo === "tecnico" && item === selTecnico) ||
-(tipo === "zona" && item === selZona) ||
-(tipo === "orden" && item === selOrden)) {
-div.classList.add("selected");
-}
-div.onclick = () => seleccionarChip(tipo, item);
-cont.appendChild(div);
-});
-}
-function seleccionarChip(tipo, valor) {
-if (tipo === "tecnico") {
-selTecnico = valor;
-localStorage.setItem("sonet_tecnico", valor);
-actualizarVistaPerfil();
-} else if (tipo === "zona") {
-selZona = valor;
-renderChips("gridZonas", datosGlobales.zonas || [], "zona");
-} else if (tipo === "orden") {
-selOrden = valor;
-const filtro = document.getElementById("buscarOrden").value;
-filtrarChips("orden", filtro);
-}
-}
-function filtrarChips(tipo, texto) {
-const q = texto.trim().toUpperCase();
-if (tipo === "tecnico") {
-const filtrados = (datosGlobales.tecnicos || []).filter(t => t.includes(q));
-renderChips("gridTecnicos", filtrados, "tecnico");
-} else if (tipo === "orden") {
-const filtrados = (datosGlobales.ordenes || []).filter(o => o.includes(q));
-renderChips("gridOrdenes", filtrados, "orden");
-}
-}
-function actualizarVistaPerfil() {
-const perfilBox = document.getElementById("perfilBox");
-const secTec = document.getElementById("seccionTecnico");
-if (selTecnico) {
-perfilBox.style.display = "block";
-secTec.style.display = "none";
-document.getElementById("perfilNombre").textContent = "👷 " + selTecnico;
-const pts = (datosGlobales.puntos && datosGlobales.puntos[selTecnico] !== undefined)
-? datosGlobales.puntos[selTecnico]
-: 0;
-document.getElementById("puntosVal").textContent = pts;
-const porcentaje = Math.min(100, Math.round((pts / 100) * 100));
-document.getElementById("barraFill").style.width = porcentaje + "%";
-const metaTxt = document.getElementById("metaTexto");
-if (pts >= 120) {
-metaTxt.textContent = "🏆 ¡Superaste la meta máxima de 120 puntos! Excelente trabajo.";
-document.getElementById("barraFill").style.background = "#f1c40f";
-} else if (pts >= 100) {
-const falta120 = Math.round((120 - pts) * 100) / 100;
-metaTxt.textContent = 🎯 ¡Meta de 100 cumplida! Te faltan ${falta120} pts para llegar a 120.;
-document.getElementById("barraFill").style.background = "#2ecc71";
-} else {
-const falta100 = Math.round((100 - pts) * 100) / 100;
-metaTxt.textContent = 🚀 Te faltan ${falta100} puntos para alcanzar la meta de 100 pts.;
-document.getElementById("barraFill").style.background = "#58d68d";
-}
-} else {
-perfilBox.style.display = "none";
-secTec.style.display = "block";
-}
-}
-function cambiarTecnico() {
-selTecnico = "";
-localStorage.removeItem("sonet_tecnico");
-document.getElementById("buscarTecnico").value = "";
-renderChips("gridTecnicos", datosGlobales.tecnicos || [], "tecnico");
-actualizarVistaPerfil();
-}
-function cerrarModal() {
-document.getElementById("modalExito").style.display = "none";
-}
-async function enviarOrden() {
-const btn = document.getElementById("btnEnviar");
-const msg = document.getElementById("mensajeError");
-const usuarioVal = document.getElementById("usuario").value.trim();
-if (!selTecnico || !selZona || !selOrden || !usuarioVal) {
-msg.style.display = "block";
-msg.textContent = "⚠️ Selecciona técnico, zona, actividad y escribe el nombre del usuario.";
-return;
-}
-const payload = {
-tecnico: selTecnico,
-zona: selZona,
-tipoOrden: selOrden,
-usuario: usuarioVal,
-puntosManual: ""
-};
-btn.disabled = true;
-btn.textContent = "Guardando orden...";
-msg.style.display = "none";
-try {
-await fetch(API_URL, {
-method: "POST",
-mode: "no-cors",
-headers: { "Content-Type": "text/plain;charset=utf-8" },
-body: JSON.stringify(payload)
-});
-btn.disabled = false;
-btn.textContent = "Guardar Orden";
-document.getElementById("textoConfirmacion").innerHTML =
-La orden de <b>${payload.tipoOrden}</b> en <b>${payload.zona}</b> para <b>${payload.usuario.toUpperCase()}</b> ha sido cargada.;
-document.getElementById("modalExito").style.display = "flex";
-document.getElementById("usuario").value = "";
-document.getElementById("buscarOrden").value = "";
-selOrden = "";
-renderChips("gridOrdenes", datosGlobales.ordenes || [], "orden");
-setTimeout(actualizarTodo, 2500);
-} catch (err) {
-btn.disabled = false;
-btn.textContent = "Guardar Orden";
-msg.style.display = "block";
-msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
-}
-}
-document.addEventListener("DOMContentLoaded", actualizarTodo);
+    const API_URL = "https://script.google.com/macros/s/AKfycbxGNcmlp-uHakl7QbFXz4QiNQmtoUAOX4UDEQK74-JSGW6ANYCjIRgEq-VuoFmN6t7n/exec";
+    const CHART_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBLFAdeHOTxjDqzalZMkRbgF2-zpOBjJjR4KjiNfHlvlymetcWRwpFDVnQpZuSudfdeFjWj9NzOEwQ/pubchart?oid=562785715&format=image";
 
+    let datosGlobales = { tecnicos: new Array(), zonas: new Array(), ordenes: new Array(), puntos: {} };
+    let selTecnico = localStorage.getItem("sonet_tecnico") || "";
+    let selZona = "";
+    let selOrden = "";
+
+    if ('caches' in window) {
+      caches.keys().then(names => names.forEach(name => caches.delete(name)));
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        for (let reg of regs) reg.unregister();
+      });
+    }
+
+    function refrescarGrafica() {
+      document.getElementById("imgGrafica").src = CHART_URL + "&t=" + Date.now();
+    }
+
+    function actualizarTodo() {
+      cargarListas();
+      refrescarGrafica();
+    }
+
+    async function cargarListas() {
+      const msg = document.getElementById("mensajeError");
+      msg.style.display = "none";
+
+      try {
+        const res = await fetch(API_URL + "?t=" + Date.now(), { method: "GET", redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        datosGlobales = await res.json();
+
+        renderChips("gridTecnicos", datosGlobales.tecnicos || new Array(), "tecnico");
+        renderChips("gridZonas", datosGlobales.zonas || new Array(), "zona");
+        renderChips("gridOrdenes", datosGlobales.ordenes || new Array(), "orden");
+
+        actualizarVistaPerfil();
+      } catch (err) {
+        console.error(err);
+        msg.style.display = "block";
+        msg.textContent = "⚠️ Error de conexión al cargar datos. Toca 'Actualizar'.";
+      }
+    }
+
+    function renderChips(containerId, items, tipo) {
+      const cont = document.getElementById(containerId);
+      cont.innerHTML = "";
+      if (!items.length) {
+        cont.innerHTML = '<div class="loading-txt">No hay opciones disponibles</div>';
+        return;
+      }
+
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "chip";
+        div.textContent = item;
+        div.dataset.valor = item;
+
+        if ((tipo === "tecnico" && item === selTecnico) ||
+            (tipo === "zona" && item === selZona) ||
+            (tipo === "orden" && item === selOrden)) {
+          div.classList.add("selected");
+        }
+
+        div.onclick = () => seleccionarChip(tipo, item);
+        cont.appendChild(div);
+      });
+    }
+
+    function seleccionarChip(tipo, valor) {
+      if (tipo === "tecnico") {
+        selTecnico = valor;
+        localStorage.setItem("sonet_tecnico", valor);
+        actualizarVistaPerfil();
+      } else if (tipo === "zona") {
+        selZona = valor;
+        renderChips("gridZonas", datosGlobales.zonas || new Array(), "zona");
+      } else if (tipo === "orden") {
+        selOrden = valor;
+        const filtro = document.getElementById("buscarOrden").value;
+        filtrarChips("orden", filtro);
+      }
+    }
+
+    function filtrarChips(tipo, texto) {
+      const q = texto.trim().toUpperCase();
+      if (tipo === "tecnico") {
+        const filtrados = (datosGlobales.tecnicos || new Array()).filter(t => t.includes(q));
+        renderChips("gridTecnicos", filtrados, "tecnico");
+      } else if (tipo === "orden") {
+        const filtrados = (datosGlobales.ordenes || new Array()).filter(o => o.includes(q));
+        renderChips("gridOrdenes", filtrados, "orden");
+      }
+    }
+
+    function actualizarVistaPerfil() {
+      const perfilBox = document.getElementById("perfilBox");
+      const secTec = document.getElementById("seccionTecnico");
+
+      if (selTecnico) {
+        perfilBox.style.display = "block";
+        secTec.style.display = "none";
+        document.getElementById("perfilNombre").textContent = "👷 " + selTecnico;
+
+        const pts = (datosGlobales.puntos && datosGlobales.puntos[selTecnico] !== undefined) 
+          ? datosGlobales.puntos[selTecnico] 
+          : 0;
+        
+        document.getElementById("puntosVal").textContent = pts;
+        const porcentaje = Math.min(100, Math.round((pts / 100) * 100));
+        document.getElementById("barraFill").style.width = porcentaje + "%";
+
+        const metaTxt = document.getElementById("metaTexto");
+        if (pts >= 120) {
+          metaTxt.textContent = "🏆 ¡Superaste la meta máxima de 120 puntos! Excelente trabajo.";
+          document.getElementById("barraFill").style.background = "#f1c40f";
+        } else if (pts >= 100) {
+          const falta120 = Math.round((120 - pts) * 100) / 100;
+          metaTxt.textContent = `🎯 ¡Meta de 100 cumplida! Te faltan ${falta120} pts para llegar a 120.`;
+          document.getElementById("barraFill").style.background = "#2ecc71";
+        } else {
+          const falta100 = Math.round((100 - pts) * 100) / 100;
+          metaTxt.textContent = `🚀 Te faltan ${falta100} puntos para alcanzar la meta de 100 pts.`;
+          document.getElementById("barraFill").style.background = "#58d68d";
+        }
+      } else {
+        perfilBox.style.display = "none";
+        secTec.style.display = "block";
+      }
+    }
+
+    function cambiarTecnico() {
+      selTecnico = "";
+      localStorage.removeItem("sonet_tecnico");
+      document.getElementById("buscarTecnico").value = "";
+      renderChips("gridTecnicos", datosGlobales.tecnicos || new Array(), "tecnico");
+      actualizarVistaPerfil();
+    }
+
+    function cerrarModal() {
+      document.getElementById("modalExito").style.display = "none";
+    }
+
+    async function enviarOrden() {
+      const btn = document.getElementById("btnEnviar");
+      const msg = document.getElementById("mensajeError");
+      const usuarioVal = document.getElementById("usuario").value.trim();
+
+      if (!selTecnico || !selZona || !selOrden || !usuarioVal) {
+        msg.style.display = "block";
+        msg.textContent = "⚠️ Selecciona técnico, zona, actividad y escribe el nombre del usuario.";
+        return;
+      }
+
+      const payload = {
+        tecnico: selTecnico,
+        zona: selZona,
+        tipoOrden: selOrden,
+        usuario: usuarioVal,
+        puntosManual: ""
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Guardando orden...";
+      msg.style.display = "none";
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        btn.disabled = false;
+        btn.textContent = "Guardar Orden";
+
+        document.getElementById("textoConfirmacion").innerHTML = 
+          `La orden de <b>${payload.tipoOrden}</b> en <b>${payload.zona}</b> para <b>${payload.usuario.toUpperCase()}</b> ha sido cargada.`;
+        document.getElementById("modalExito").style.display = "flex";
+
+        document.getElementById("usuario").value = "";
+        document.getElementById("buscarOrden").value = "";
+        selOrden = "";
+        renderChips("gridOrdenes", datosGlobales.ordenes || new Array(), "orden");
+
+        setTimeout(actualizarTodo, 2500);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Guardar Orden";
+        msg.style.display = "block";
+        msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", actualizarTodo);
   </script>
 </body>
 </html>
+
