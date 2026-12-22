@@ -9,54 +9,86 @@
   <link rel="icon" href="icon-512.png">
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #eef2f6; margin: 0; padding: 14px; color: #1c2833; }
-    .card { max-width: 480px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
-    .header { text-align: center; border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 16px; }
-    .header img { display: block; margin: 0 auto 8px auto; width: 68px; height: 68px; object-fit: contain; border-radius: 14px; }
-    .header h2 { margin: 0; font-size: 20px; color: #0f2942; }
-    .header p { margin: 4px 0 0; font-size: 13px; color: #6c7a89; }
-    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 5px; color: #2c3e50; }
-    select, input { width: 100%; padding: 12px; border: 1.5px solid #d5dce4; border-radius: 10px; font-size: 15px; background: #fff; }
-    select:focus, input:focus { border-color: #1a73e8; outline: none; }
-    button { width: 100%; margin-top: 20px; padding: 15px; background: #0f2942; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 0.1s; }
-    button:active { transform: scale(0.98); }
-    button:disabled { background: #95a5a6; }
-    .btn-reload { background: #e8eef5; color: #0f2942; margin-top: 10px; padding: 10px; font-size: 13px; }
+    body { background: #eef2f6; margin: 0; padding: 12px; color: #1c2833; }
+    .card { max-width: 480px; margin: 0 auto; background: #fff; padding: 18px; border-radius: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
     
+    .header { text-align: center; border-bottom: 1px solid #edf2f7; padding-bottom: 12px; margin-bottom: 14px; }
+    .header img { display: block; margin: 0 auto 6px auto; width: 62px; height: 62px; object-fit: contain; border-radius: 14px; }
+    .header h2 { margin: 0; font-size: 19px; color: #0f2942; }
+    .header p { margin: 3px 0 0; font-size: 12px; color: #6c7a89; }
+
+    /* Tarjeta de Técnico Guardado y Barra de Puntos */
+    .perfil-box { background: linear-gradient(135deg, #0f2942 0%, #1b4f72 100%); color: #fff; border-radius: 14px; padding: 14px; margin-bottom: 16px; display: none; }
+    .perfil-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .perfil-nombre { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
+    .btn-cambiar { background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; width: auto; margin: 0; }
+    
+    .puntos-info { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-bottom: 6px; }
+    .puntos-num { font-size: 22px; font-weight: 800; color: #58d68d; }
+    .barra-bg { width: 100%; height: 10px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; }
+    .barra-fill { height: 100%; background: #2ecc71; width: 0%; border-radius: 99px; transition: width 0.5s ease; }
+    .meta-texto { font-size: 11px; color: #d6eaf8; margin-top: 6px; display: block; }
+
+    /* Secciones y etiquetas */
+    .sec-title { display: block; font-size: 13px; font-weight: 800; margin: 16px 0 8px; color: #0f2942; text-transform: uppercase; letter-spacing: 0.4px; }
+    
+    /* Cuadrícula de botones táctiles (Chips) */
+    .chips-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .chips-grid-1 { display: grid; grid-template-columns: 1fr; gap: 7px; max-height: 230px; overflow-y: auto; padding-right: 2px; }
+    
+    .chip {
+      padding: 12px 10px; border: 1.5px solid #d5dce4; border-radius: 11px;
+      background: #f8fafc; color: #2c3e50; font-size: 13px; font-weight: 700;
+      text-align: center; cursor: pointer; transition: all 0.15s ease;
+      display: flex; align-items: center; justify-content: center; min-height: 44px;
+      user-select: none;
+    }
+    .chip:active { transform: scale(0.97); }
+    .chip.selected {
+      background: #0f2942; color: #fff; border-color: #0f2942;
+      box-shadow: 0 3px 10px rgba(15, 41, 66, 0.25);
+    }
+    .chip.selected::before { content: "✓ "; font-weight: 900; margin-right: 4px; color: #58d68d; }
+
+    /* Inputs y Buscador */
+    input { width: 100%; padding: 13px; border: 1.5px solid #d5dce4; border-radius: 11px; font-size: 15px; background: #fff; }
+    input:focus { border-color: #1a73e8; outline: none; }
+    .buscador-input { margin-bottom: 8px; padding: 10px 12px; font-size: 14px; background: #f8fafc; border-color: #cbd5e1; }
+
+    /* Botones principales */
+    .btn-primary { width: 100%; margin-top: 20px; padding: 16px; background: #0f2942; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(15, 41, 66, 0.2); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { background: #95a5a6; box-shadow: none; }
+    .btn-reload { width: 100%; background: #e8eef5; color: #0f2942; margin-top: 10px; padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    
+    /* Wispro y Gráfica */
     .seccion-box { margin-top: 22px; padding-top: 16px; border-top: 1.5px dashed #d5dce4; text-align: center; }
     .seccion-box p { margin: 0 0 10px; font-size: 13px; color: #566573; font-weight: 700; }
-    .btn-wispro { display: block; width: 100%; padding: 14px; background: #1e8449; color: #fff; text-decoration: none; border-radius: 10px; font-size: 15px; font-weight: 700; box-shadow: 0 3px 8px rgba(30, 132, 73, 0.25); }
-    .btn-wispro:active { background: #145a32; }
-
+    .btn-wispro { display: block; width: 100%; padding: 14px; background: #1e8449; color: #fff; text-decoration: none; border-radius: 11px; font-size: 15px; font-weight: 700; box-shadow: 0 3px 8px rgba(30, 132, 73, 0.25); }
+    
     .grafica-scroll { width: 100%; overflow-x: auto; border: 1px solid #d5dce4; border-radius: 12px; background: #fff; padding: 6px; -webkit-overflow-scrolling: touch; }
-    .grafica-scroll img { height: 270px; width: auto; max-width: none; display: block; }
+    .grafica-scroll img { height: 260px; width: auto; max-width: none; display: block; }
     .nota-deslizar { font-size: 11px; color: #7f8c8d; margin-top: 6px; display: block; }
 
     .msg-err { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; background: #fadbd8; color: #78281f; font-weight: 600; display: none; }
+    .loading-txt { text-align: center; color: #7f8c8d; font-size: 13px; padding: 14px; grid-column: 1 / -1; }
 
+    /* Modal moderno */
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(15, 41, 66, 0.55); backdrop-filter: blur(3px);
-      display: none; align-items: center; justify-content: center; z-index: 9999;
-      padding: 20px;
+      background: rgba(15, 41, 66, 0.6); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
     }
     .modal-box {
-      background: #fff; border-radius: 20px; padding: 28px 22px; max-width: 340px; width: 100%;
-      text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      background: #fff; border-radius: 20px; padding: 26px 20px; max-width: 340px; width: 100%;
+      text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-    @keyframes popIn {
-      0% { transform: scale(0.75); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .check-circle {
-      width: 64px; height: 64px; background: #d4efdf; color: #1e8449;
-      border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-size: 34px; margin: 0 auto 14px; font-weight: bold;
-    }
+    @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .check-circle { width: 60px; height: 60px; background: #d4efdf; color: #1e8449; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; font-weight: bold; }
     .modal-box h3 { margin: 0 0 8px; color: #0f2942; font-size: 19px; }
-    .modal-box p { margin: 0 0 20px; color: #566573; font-size: 14px; line-height: 1.4; }
-    .btn-modal { margin-top: 0; padding: 12px; background: #1e8449; border-radius: 10px; font-size: 15px; }
+    .modal-box p { margin: 0 0 18px; color: #566573; font-size: 14px; line-height: 1.4; }
+    .btn-modal { width: 100%; padding: 13px; background: #1e8449; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -64,39 +96,63 @@
     <div class="header">
       <img src="icon-512.png" alt="@SONET">
       <h2>@SONET - Registro en Campo</h2>
-      <p>Reporte diario de técnicos y contratistas</p>
+      <p>Reporte rápido de técnicos y contratistas</p>
     </div>
 
-    <label>1. Técnico / Contratista</label>
-    <select id="tecnico"><option value="">Cargando técnicos...</option></select>
+    <div id="perfilBox" class="perfil-box">
+      <div class="perfil-top">
+        <span class="perfil-nombre" id="perfilNombre">TÉCNICO</span>
+        <button type="button" class="btn-cambiar" onclick="cambiarTecnico()">Cambiar</button>
+      </div>
+      <div class="puntos-info">
+        <span>Puntos este mes:</span>
+        <span><span class="puntos-num" id="puntosVal">0</span> / 100 pts</span>
+      </div>
+      <div class="barra-bg">
+        <div class="barra-fill" id="barraFill"></div>
+      </div>
+      <span class="meta-texto" id="metaTexto">Calculando avance hacia la meta...</span>
+    </div>
 
-    <label>2. Zona de Trabajo</label>
-    <select id="zona"><option value="">Cargando zonas...</option></select>
+    <div id="seccionTecnico">
+      <span class="sec-title">1. ¿Quién reporta? (Toca tu nombre)</span>
+      <input type="text" id="buscarTecnico" class="buscador-input" placeholder="🔍 Buscar tu nombre..." oninput="filtrarChips('tecnico', this.value)">
+      <div id="gridTecnicos" class="chips-grid">
+        <div class="loading-txt">Cargando técnicos...</div>
+      </div>
+    </div>
 
-    <label>3. Tipo de Orden / Actividad</label>
-    <select id="tipoOrden"><option value="">Cargando actividades...</option></select>
+    <span class="sec-title">2. Zona de Trabajo</span>
+    <div id="gridZonas" class="chips-grid">
+      <div class="loading-txt">Cargando zonas...</div>
+    </div>
 
-    <label>4. Nombre Completo del Usuario / Suscriptor</label>
-    <input type="text" id="usuario" placeholder="Escribe nombre y apellido" autocomplete="off">
+    <span class="sec-title">3. Tipo de Orden / Actividad</span>
+    <input type="text" id="buscarOrden" class="buscador-input" placeholder="🔍 Buscar actividad (ej. instalación, traslado)..." oninput="filtrarChips('orden', this.value)">
+    <div id="gridOrdenes" class="chips-grid-1">
+      <div class="loading-txt">Cargando actividades...</div>
+    </div>
 
-    <button id="btnEnviar" onclick="enviarOrden()">Guardar Orden</button>
-    <button type="button" class="btn-reload" onclick="actualizarTodo()">↻ Actualizar listas y gráfica</button>
+    <span class="sec-title">4. Nombre Completo del Suscriptor</span>
+    <input type="text" id="usuario" placeholder="Escribe nombre y apellido del usuario" autocomplete="off">
+
+    <button id="btnEnviar" class="btn-primary" onclick="enviarOrden()">Guardar Orden</button>
+    <button type="button" class="btn-reload" onclick="actualizarTodo()">↻ Actualizar puntos, listas y gráfica</button>
     <div id="mensajeError" class="msg-err"></div>
 
     <div class="seccion-box">
       <p>📸 Evidencias y cierre en sistema:</p>
-           <a href="https://www.cloud.wispro.co/help_desk/issues?locale=es" target="_blank" rel="noopener noreferrer" class="btn-wispro">
+      <a href="https://www.cloud.wispro.co/help_desk/issues?locale=es" target="_blank" rel="noopener noreferrer" class="btn-wispro">
         Ir a Wispro (Subir fotos y comentarios)
       </a>
-
     </div>
 
     <div class="seccion-box">
-      <p>📊 Rendimiento Mes Actual vs Objetivos:</p>
+      <p>📊 Rendimiento General del Equipo:</p>
       <div class="grafica-scroll">
         <img id="imgGrafica" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTBLFAdeHOTxjDqzalZMkRbgF2-zpOBjJjR4KjiNfHlvlymetcWRwpFDVnQpZuSudfdeFjWj9NzOEwQ/pubchart?oid=562785715&format=image" alt="Rendimiento Mes Actual">
       </div>
-      <span class="nota-deslizar">👈 Desliza la gráfica hacia los lados para ver todos los técnicos 👉</span>
+      <span class="nota-deslizar">👈 Desliza hacia los lados para ver todos los técnicos 👉</span>
     </div>
   </div>
 
@@ -104,121 +160,181 @@
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="check-circle">✓</div>
       <h3>¡Orden Registrada!</h3>
-      <p id="textoConfirmacion">Tu orden ha sido cargada correctamente en el sistema de @SONET.</p>
+      <p id="textoConfirmacion">Tu orden ha sido cargada correctamente.</p>
       <button type="button" class="btn-modal" onclick="cerrarModal()">Continuar</button>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxGNcmlp-uHakl7QbFXz4QiNQmtoUAOX4UDEQK74-JSGW6ANYCjIRgEq-VuoFmN6t7n/exec";
-    const CHART_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBLFAdeHOTxjDqzalZMkRbgF2-zpOBjJjR4KjiNfHlvlymetcWRwpFDVnQpZuSudfdeFjWj9NzOEwQ/pubchart?oid=562785715&format=image";
+const API_URL = "https://script.google.com/macros/s/AKfycbxGNcmlp-uHakl7QbFXz4QiNQmtoUAOX4UDEQK74-JSGW6ANYCjIRgEq-VuoFmN6t7n/exec";
+const CHART_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBLFAdeHOTxjDqzalZMkRbgF2-zpOBjJjR4KjiNfHlvlymetcWRwpFDVnQpZuSudfdeFjWj9NzOEwQ/pubchart?oid=562785715&format=image";
+let datosGlobales = { tecnicos: [], zonas: [], ordenes: [], puntos: {} };
+let selTecnico = localStorage.getItem("sonet_tecnico") || "";
+let selZona = "";
+let selOrden = "";
+if ('caches' in window) {
+caches.keys().then(names => names.forEach(name => caches.delete(name)));
+}
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.getRegistrations().then(regs => {
+for (let reg of regs) reg.unregister();
+});
+}
+function refrescarGrafica() {
+document.getElementById("imgGrafica").src = CHART_URL + "&t=" + Date.now();
+}
+function actualizarTodo() {
+cargarListas();
+refrescarGrafica();
+}
+async function cargarListas() {
+const msg = document.getElementById("mensajeError");
+msg.style.display = "none";
+try {
+const res = await fetch(API_URL + "?t=" + Date.now(), { method: "GET", redirect: "follow" });
+if (!res.ok) throw new Error("HTTP " + res.status);
+datosGlobales = await res.json();
+renderChips("gridTecnicos", datosGlobales.tecnicos || [], "tecnico");
+renderChips("gridZonas", datosGlobales.zonas || [], "zona");
+renderChips("gridOrdenes", datosGlobales.ordenes || [], "orden");
+actualizarVistaPerfil();
+} catch (err) {
+console.error(err);
+msg.style.display = "block";
+msg.textContent = "⚠️ Error de conexión al cargar datos. Toca 'Actualizar'.";
+}
+}
+function renderChips(containerId, items, tipo) {
+const cont = document.getElementById(containerId);
+cont.innerHTML = "";
+if (!items.length) {
+cont.innerHTML = 'No hay opciones disponibles';
+return;
+}
+items.forEach(item => {
+const div = document.createElement("div");
+div.className = "chip";
+div.textContent = item;
+div.dataset.valor = item;
+if ((tipo === "tecnico" && item === selTecnico) ||
+(tipo === "zona" && item === selZona) ||
+(tipo === "orden" && item === selOrden)) {
+div.classList.add("selected");
+}
+div.onclick = () => seleccionarChip(tipo, item);
+cont.appendChild(div);
+});
+}
+function seleccionarChip(tipo, valor) {
+if (tipo === "tecnico") {
+selTecnico = valor;
+localStorage.setItem("sonet_tecnico", valor);
+actualizarVistaPerfil();
+} else if (tipo === "zona") {
+selZona = valor;
+renderChips("gridZonas", datosGlobales.zonas || [], "zona");
+} else if (tipo === "orden") {
+selOrden = valor;
+const filtro = document.getElementById("buscarOrden").value;
+filtrarChips("orden", filtro);
+}
+}
+function filtrarChips(tipo, texto) {
+const q = texto.trim().toUpperCase();
+if (tipo === "tecnico") {
+const filtrados = (datosGlobales.tecnicos || []).filter(t => t.includes(q));
+renderChips("gridTecnicos", filtrados, "tecnico");
+} else if (tipo === "orden") {
+const filtrados = (datosGlobales.ordenes || []).filter(o => o.includes(q));
+renderChips("gridOrdenes", filtrados, "orden");
+}
+}
+function actualizarVistaPerfil() {
+const perfilBox = document.getElementById("perfilBox");
+const secTec = document.getElementById("seccionTecnico");
+if (selTecnico) {
+perfilBox.style.display = "block";
+secTec.style.display = "none";
+document.getElementById("perfilNombre").textContent = "👷 " + selTecnico;
+const pts = (datosGlobales.puntos && datosGlobales.puntos[selTecnico] !== undefined)
+? datosGlobales.puntos[selTecnico]
+: 0;
+document.getElementById("puntosVal").textContent = pts;
+const porcentaje = Math.min(100, Math.round((pts / 100) * 100));
+document.getElementById("barraFill").style.width = porcentaje + "%";
+const metaTxt = document.getElementById("metaTexto");
+if (pts >= 120) {
+metaTxt.textContent = "🏆 ¡Superaste la meta máxima de 120 puntos! Excelente trabajo.";
+document.getElementById("barraFill").style.background = "#f1c40f";
+} else if (pts >= 100) {
+const falta120 = Math.round((120 - pts) * 100) / 100;
+metaTxt.textContent = 🎯 ¡Meta de 100 cumplida! Te faltan ${falta120} pts para llegar a 120.;
+document.getElementById("barraFill").style.background = "#2ecc71";
+} else {
+const falta100 = Math.round((100 - pts) * 100) / 100;
+metaTxt.textContent = 🚀 Te faltan ${falta100} puntos para alcanzar la meta de 100 pts.;
+document.getElementById("barraFill").style.background = "#58d68d";
+}
+} else {
+perfilBox.style.display = "none";
+secTec.style.display = "block";
+}
+}
+function cambiarTecnico() {
+selTecnico = "";
+localStorage.removeItem("sonet_tecnico");
+document.getElementById("buscarTecnico").value = "";
+renderChips("gridTecnicos", datosGlobales.tecnicos || [], "tecnico");
+actualizarVistaPerfil();
+}
+function cerrarModal() {
+document.getElementById("modalExito").style.display = "none";
+}
+async function enviarOrden() {
+const btn = document.getElementById("btnEnviar");
+const msg = document.getElementById("mensajeError");
+const usuarioVal = document.getElementById("usuario").value.trim();
+if (!selTecnico || !selZona || !selOrden || !usuarioVal) {
+msg.style.display = "block";
+msg.textContent = "⚠️ Selecciona técnico, zona, actividad y escribe el nombre del usuario.";
+return;
+}
+const payload = {
+tecnico: selTecnico,
+zona: selZona,
+tipoOrden: selOrden,
+usuario: usuarioVal,
+puntosManual: ""
+};
+btn.disabled = true;
+btn.textContent = "Guardando orden...";
+msg.style.display = "none";
+try {
+await fetch(API_URL, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify(payload)
+});
+btn.disabled = false;
+btn.textContent = "Guardar Orden";
+document.getElementById("textoConfirmacion").innerHTML =
+La orden de <b>${payload.tipoOrden}</b> en <b>${payload.zona}</b> para <b>${payload.usuario.toUpperCase()}</b> ha sido cargada.;
+document.getElementById("modalExito").style.display = "flex";
+document.getElementById("usuario").value = "";
+document.getElementById("buscarOrden").value = "";
+selOrden = "";
+renderChips("gridOrdenes", datosGlobales.ordenes || [], "orden");
+setTimeout(actualizarTodo, 2500);
+} catch (err) {
+btn.disabled = false;
+btn.textContent = "Guardar Orden";
+msg.style.display = "block";
+msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
+}
+}
+document.addEventListener("DOMContentLoaded", actualizarTodo);
 
-    if ('caches' in window) {
-      caches.keys().then(names => names.forEach(name => caches.delete(name)));
-    }
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        for (let reg of regs) reg.unregister();
-      });
-    }
-
-    function refrescarGrafica() {
-      const img = document.getElementById("imgGrafica");
-      img.src = CHART_URL + "&t=" + Date.now();
-    }
-
-    function actualizarTodo() {
-      cargarListas();
-      refrescarGrafica();
-    }
-
-    async function cargarListas() {
-      const msg = document.getElementById("mensajeError");
-      msg.style.display = "none";
-
-      try {
-        const res = await fetch(API_URL + "?t=" + Date.now(), {
-          method: "GET",
-          redirect: "follow"
-        });
-
-        if (!res.ok) throw new Error("Respuesta HTTP " + res.status);
-        const listas = await res.json();
-
-        llenarSelect("tecnico", listas.tecnicos || []);
-        llenarSelect("zona", listas.zonas || []);
-        llenarSelect("tipoOrden", listas.ordenes || []);
-      } catch (err) {
-        console.error(err);
-        msg.style.display = "block";
-        msg.textContent = "⚠️ No se pudieron cargar las listas. Revisa tu internet y toca 'Actualizar'.";
-      }
-    }
-
-    function llenarSelect(id, items) {
-      const sel = document.getElementById(id);
-      sel.innerHTML = '<option value="">-- Selecciona una opción --</option>';
-      items.forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item;
-        opt.textContent = item;
-        sel.appendChild(opt);
-      });
-    }
-
-    function cerrarModal() {
-      document.getElementById("modalExito").style.display = "none";
-    }
-
-    async function enviarOrden() {
-      const btn = document.getElementById("btnEnviar");
-      const msg = document.getElementById("mensajeError");
-      const payload = {
-        tecnico: document.getElementById("tecnico").value,
-        zona: document.getElementById("zona").value,
-        tipoOrden: document.getElementById("tipoOrden").value,
-        usuario: document.getElementById("usuario").value,
-        puntosManual: ""
-      };
-
-      if (!payload.tecnico || !payload.zona || !payload.tipoOrden || !payload.usuario) {
-        msg.style.display = "block";
-        msg.textContent = "Completa todos los campos antes de guardar.";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Guardando orden...";
-      msg.style.display = "none";
-
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        btn.disabled = false;
-        btn.textContent = "Guardar Orden";
-
-        document.getElementById("textoConfirmacion").innerHTML = 
-          `La orden de <b>${payload.tipoOrden}</b> para <b>${payload.usuario.toUpperCase()}</b> ha sido cargada correctamente.`;
-        document.getElementById("modalExito").style.display = "flex";
-
-        document.getElementById("usuario").value = "";
-        document.getElementById("tipoOrden").value = "";
-        
-        setTimeout(refrescarGrafica, 2500);
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = "Guardar Orden";
-        msg.style.display = "block";
-        msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
-      }
-    }
-    document.addEventListener("DOMContentLoaded", actualizarTodo);
   </script>
 </body>
 </html>
-
