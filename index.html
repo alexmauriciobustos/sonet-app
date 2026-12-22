@@ -18,25 +18,47 @@
     label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 5px; color: #2c3e50; }
     select, input { width: 100%; padding: 12px; border: 1.5px solid #d5dce4; border-radius: 10px; font-size: 15px; background: #fff; }
     select:focus, input:focus { border-color: #1a73e8; outline: none; }
-    #cajaManual { display: none; background: #fef9e7; padding: 10px; border-radius: 10px; border: 1px solid #f9e79f; margin-top: 10px; }
-    button { width: 100%; margin-top: 20px; padding: 15px; background: #0f2942; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    button { width: 100%; margin-top: 20px; padding: 15px; background: #0f2942; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 0.1s; }
+    button:active { transform: scale(0.98); }
     button:disabled { background: #95a5a6; }
     .btn-reload { background: #e8eef5; color: #0f2942; margin-top: 10px; padding: 10px; font-size: 13px; }
     
-    /* Sección Wispro */
     .seccion-box { margin-top: 22px; padding-top: 16px; border-top: 1.5px dashed #d5dce4; text-align: center; }
     .seccion-box p { margin: 0 0 10px; font-size: 13px; color: #566573; font-weight: 700; }
     .btn-wispro { display: block; width: 100%; padding: 14px; background: #1e8449; color: #fff; text-decoration: none; border-radius: 10px; font-size: 15px; font-weight: 700; box-shadow: 0 3px 8px rgba(30, 132, 73, 0.25); }
     .btn-wispro:active { background: #145a32; }
 
-    /* Sección Gráfica en Vivo */
     .grafica-scroll { width: 100%; overflow-x: auto; border: 1px solid #d5dce4; border-radius: 12px; background: #fff; padding: 6px; -webkit-overflow-scrolling: touch; }
     .grafica-scroll img { height: 270px; width: auto; max-width: none; display: block; }
     .nota-deslizar { font-size: 11px; color: #7f8c8d; margin-top: 6px; display: block; }
 
-    .msg { margin-top: 15px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; display: none; font-weight: 600; }
-    .ok { background: #d4efdf; color: #145a32; display: block; }
-    .err { background: #fadbd8; color: #78281f; display: block; }
+    /* Alerta de error debajo del botón */
+    .msg-err { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; background: #fadbd8; color: #78281f; font-weight: 600; display: none; }
+
+    /* Notificación moderna flotante (Modal de éxito) */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 41, 66, 0.55); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; z-index: 9999;
+      padding: 20px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 20px; padding: 28px 22px; max-width: 340px; width: 100%;
+      text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .check-circle {
+      width: 64px; height: 64px; background: #d4efdf; color: #1e8449;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 34px; margin: 0 auto 14px; font-weight: bold;
+    }
+    .modal-box h3 { margin: 0 0 8px; color: #0f2942; font-size: 19px; }
+    .modal-box p { margin: 0 0 20px; color: #566573; font-size: 14px; line-height: 1.4; }
+    .btn-modal { margin-top: 0; padding: 12px; background: #1e8449; border-radius: 10px; font-size: 15px; }
   </style>
 </head>
 <body>
@@ -54,21 +76,16 @@
     <select id="zona"><option value="">Cargando zonas...</option></select>
 
     <label>3. Tipo de Orden / Actividad</label>
-    <select id="tipoOrden" onchange="verificarApoyo()"><option value="">Cargando actividades...</option></select>
-
-    <div id="cajaManual">
-      <label style="margin-top:0; color:#9a7d0a;">Puntos Manuales (Solo para APOYO)</label>
-      <input type="number" id="puntosManual" step="0.01" placeholder="Ej: 1.00">
-    </div>
+    <select id="tipoOrden"><option value="">Cargando actividades...</option></select>
 
     <label>4. Nombre Completo del Usuario / Suscriptor</label>
     <input type="text" id="usuario" placeholder="Escribe nombre y apellido" autocomplete="off">
 
     <button id="btnEnviar" onclick="enviarOrden()">Guardar Orden</button>
     <button type="button" class="btn-reload" onclick="actualizarTodo()">↻ Actualizar listas y gráfica</button>
-    <div id="mensaje" class="msg"></div>
+    <div id="mensajeError" class="msg-err"></div>
 
-      <!-- Sección Wispro (Abre Chrome real para evitar bloqueo de seguridad) -->
+    <!-- Sección Wispro -->
     <div class="seccion-box">
       <p>📸 Evidencias y cierre en sistema:</p>
       <a href="intent://www.cloud.wispro.co/help_desk/issues?locale=es#Intent;scheme=https;package=com.android.chrome;end" class="btn-wispro">
@@ -76,14 +93,23 @@
       </a>
     </div>
 
-
     <!-- Sección Gráfica de Rendimiento -->
     <div class="seccion-box">
       <p>📊 Rendimiento Mes Actual vs Objetivos:</p>
       <div class="grafica-scroll">
-        <img id="imgGrafica" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTBLFAdeHOTxjDqzalZMkRbgF2-zpOBjJjR4KjiNfHlvlymetcWRwpFDVnQpZuSudfdeFjWj9NzOEwQ/pubchart?oid=562785715&format=image" alt="Rendimiento Mes Actual">
+        <img id="imgGrafica" src="https://google.com" alt="Rendimiento Mes Actual">
       </div>
       <span class="nota-deslizar">👈 Desliza la gráfica hacia los lados para ver todos los técnicos 👉</span>
+    </div>
+  </div>
+
+  <!-- Ventana emergente moderna de confirmación -->
+  <div id="modalExito" class="modal-overlay" onclick="cerrarModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="check-circle">✓</div>
+      <h3>¡Orden Registrada!</h3>
+      <p id="textoConfirmacion">Tu orden ha sido cargada correctamente en el sistema de @SONET.</p>
+      <button type="button" class="btn-modal" onclick="cerrarModal()">Continuar</button>
     </div>
   </div>
 
@@ -109,7 +135,7 @@
     }
 
     async function cargarListas() {
-      const msg = document.getElementById("mensaje");
+      const msg = document.getElementById("mensajeError");
       msg.style.display = "none";
 
       try {
@@ -126,7 +152,7 @@
         llenarSelect("tipoOrden", listas.ordenes || []);
       } catch (err) {
         console.error(err);
-        msg.className = "msg err";
+        msg.style.display = "block";
         msg.textContent = "⚠️ No se pudieron cargar las listas. Revisa tu internet y toca 'Actualizar'.";
       }
     }
@@ -142,30 +168,23 @@
       });
     }
 
-    function verificarApoyo() {
-      const act = document.getElementById("tipoOrden").value;
-      const caja = document.getElementById("cajaManual");
-      if (act === "APOYO") {
-        caja.style.display = "block";
-      } else {
-        caja.style.display = "none";
-        document.getElementById("puntosManual").value = "";
-      }
+    function cerrarModal() {
+      document.getElementById("modalExito").style.display = "none";
     }
 
     async function enviarOrden() {
       const btn = document.getElementById("btnEnviar");
-      const msg = document.getElementById("mensaje");
+      const msg = document.getElementById("mensajeError");
       const payload = {
         tecnico: document.getElementById("tecnico").value,
         zona: document.getElementById("zona").value,
         tipoOrden: document.getElementById("tipoOrden").value,
         usuario: document.getElementById("usuario").value,
-        puntosManual: document.getElementById("puntosManual").value
+        puntosManual: ""
       };
 
       if (!payload.tecnico || !payload.zona || !payload.tipoOrden || !payload.usuario) {
-        msg.className = "msg err";
+        msg.style.display = "block";
         msg.textContent = "Completa todos los campos antes de guardar.";
         return;
       }
@@ -184,24 +203,22 @@
 
         btn.disabled = false;
         btn.textContent = "Guardar Orden";
-        msg.className = "msg ok";
-        msg.textContent = "✅ Orden enviada y registrada correctamente.";
+
+        document.getElementById("textoConfirmacion").innerHTML = 
+          `La orden de <b>${payload.tipoOrden}</b> para <b>${payload.usuario.toUpperCase()}</b> ha sido cargada correctamente.`;
+        document.getElementById("modalExito").style.display = "flex";
+
         document.getElementById("usuario").value = "";
         document.getElementById("tipoOrden").value = "";
-        document.getElementById("puntosManual").value = "";
-        document.getElementById("cajaManual").style.display = "none";
         
-        // Esperar 2.5 segundos a que Google Sheets recalcule y actualizar la gráfica
         setTimeout(refrescarGrafica, 2500);
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "Guardar Orden";
-        msg.className = "msg err";
-        msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
-      }
-    }
+msg.style.display = "block";
+msg.textContent = "❌ Error de red al guardar. Intenta de nuevo.";
+}
+}
+document.addEventListener("DOMContentLoaded", actualizarTodo);
 
-    document.addEventListener("DOMContentLoaded", actualizarTodo);
-  </script>
-</body>
-</html>
+
